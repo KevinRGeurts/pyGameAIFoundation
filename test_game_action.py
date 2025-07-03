@@ -221,7 +221,7 @@ class Test_GameActionSequence(unittest.TestCase):
         act1=dummyAction()
         act2=dummyAction()
         seq = GameActionSequence(seq_acts=[act1, act2])
-        # Executing the sequence twice should exeucte and complete both actions
+        # Executing the sequence twice should execute and complete both actions
         seq.execute()
         seq.execute()
         self.assertTrue(seq.isComplete())
