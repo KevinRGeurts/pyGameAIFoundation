@@ -4,7 +4,7 @@ import unittest
 # local imports
 from action_manager import ActionManager
 from game_action import GameAction
-from dummy_actions import dummyAction
+from dummy_actions import dummyAction, dummyAction2
 from exceptions import ExcessiveRepeatActionScheduleError
 
 
@@ -67,7 +67,7 @@ class Test_action_manager(unittest.TestCase):
         am = ActionManager()
         action1 = dummyAction(expiry_time=10, priority=2)
         am._active.append(action1)
-        action2 = dummyAction(expiry_time=10, priority=1)
+        action2 = dummyAction2(expiry_time=10, priority=1)
         am.scheduleAction(action2)
         # First execution cycle
         am.execute()
@@ -111,7 +111,7 @@ class Test_action_manager(unittest.TestCase):
         am = ActionManager()
         action1 = dummyAction(expiry_time=10, priority=1)
         am._active.append(action1)
-        action2 = dummyAction(expiry_time=10, priority=2)
+        action2 = dummyAction2(expiry_time=10, priority=2)
         action2._canInterrupt = True
         am.scheduleAction(action2)
         am.execute()
@@ -126,7 +126,7 @@ class Test_action_manager(unittest.TestCase):
         am = ActionManager()
         action1 = dummyAction(expiry_time=10, priority=1)
         am.scheduleAction(action1)
-        action2 = dummyAction(expiry_time=10, priority=2)
+        action2 = dummyAction2(expiry_time=10, priority=2)
         am.scheduleAction(action2)
         am.execute()
         # Action manager's action list should contain action1, and it's active list should have action2 in it.
@@ -140,7 +140,7 @@ class Test_action_manager(unittest.TestCase):
         action1 = dummyAction(expiry_time=10, priority=1)
         action1._canDoBoth = True
         am.scheduleAction(action1)
-        action2 = dummyAction(expiry_time=10, priority=2)
+        action2 = dummyAction2(expiry_time=10, priority=2)
         am.scheduleAction(action2)
         am.execute()
         # Action manager's action list should be empty, and it's active list should have action2 and action1 in it.
@@ -153,7 +153,7 @@ class Test_action_manager(unittest.TestCase):
         am = ActionManager()
         action1 = dummyAction(expiry_time=10, priority=1)
         am.scheduleAction(action1)
-        action2 = dummyAction(expiry_time=10, priority=2)
+        action2 = dummyAction2(expiry_time=10, priority=2)
         am.scheduleAction(action2)
         exp_val = 2
         act_val = len(am)

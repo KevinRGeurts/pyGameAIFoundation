@@ -9,6 +9,7 @@ class ActionManager(object):
     """
     This class manages a list of actions that can be performed in the game.
     """
+    # TODO: Refactor the members ending in "_previous", as ussage has changed. See sheduleAction method.
     def __init__(self):
         """
         Initialize the ActionManager with an empty list of actions.
@@ -26,7 +27,7 @@ class ActionManager(object):
         # Number of sequential times the previous was scheduled.
         self._num_times_previous = 0
         # If we exceed this number, we will raise an exception.
-        self._max_num_times_previous = 10
+        self._max_num_times_previous = 1
 
     @property
     def currentTime(self):
@@ -52,17 +53,18 @@ class ActionManager(object):
         :return: None
         """
         assert(isinstance(action, GameAction))
-        # Add the action to the list of pending actions, and sort it in descending order of priority.
-        self._action_list.append(action)
-        self._action_list.sort(key=lambda x: x.priority, reverse=True)
-        if action.__class__ == self._previous_scheduled_type:
-            self._num_times_previous += 1
+        # Count the number of times an action of the same type appears in the action list.
+        count = len([act for act in self._action_list if type(act)==type(action)])
+        # Add to the count the number of times an action of the same type appears in the active list.
+        count += len([act for act in self._active if type(act)==type(action)])
+        # If count is less than the maximum, then we add the action to the list of pending actions.
+        if count < self._max_num_times_previous:
+            self._action_list.append(action)
+            # Sort the list of pending actions in descending order of priority.
+            self._action_list.sort(key=lambda x: x.priority, reverse=True)
         else:
-            self._previous_scheduled_type = action.__class__
-            self._num_times_previous = 1
-        if self._num_times_previous > self._max_num_times_previous:
-            raise ExcessiveRepeatActionScheduleError(action_type=self._previous_scheduled_type,
-                                                     num_times=self._num_times_previous)
+            raise ExcessiveRepeatActionScheduleError(action_type=type(action),
+                                                     num_times=count)
         return None
 
     def getHighestPriorityActive(self):
@@ -154,6 +156,14 @@ class ActionManager(object):
                     raise e
     
         return None
+
+    def __str__(self):
+        """
+        Return a string representation of the ActionManager.
+        :return: A string representation of the ActionManager.
+        """
+        return f"ActionManager(currentTime={self._currentTime}, " \
+               f"action_list={self._action_list}, active={self._active})"
 
 
 

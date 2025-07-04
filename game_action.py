@@ -51,10 +51,10 @@ class GameAction(object):
 
     def canInterrupt(self):
         """
-        Return whether this action can be interrupted by another action.
-        :return: True if the action can be interrupted, False otherwise, as boolean.
+        Return whether this action can interrupt other actions.
+        :return: True if this action can interrupt other actions, False otherwise, as boolean.
         """
-        # At this base class level, we assume that all actions cannot be interrupted.
+        # At this base class level, we assume that this action cannot interrupt other actions.
         return False
 
     def canDoBoth(self, other_action):
