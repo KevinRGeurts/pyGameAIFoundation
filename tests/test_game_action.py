@@ -3,9 +3,9 @@ from importlib.resources import read_binary
 import unittest
 
 # local imports
-from game_action import GameAction, GameActionCombination, GameActionSequence
-from game_goal import GameGoal, GoalInsistence
-from dummy_actions import dummyAction, dummyAction1ofSequence, dummyAction2ofSequence
+from pyGameAIFoundation.game_action import GameAction, GameActionCombination, GameActionSequence
+from pyGameAIFoundation.game_goal import GameGoal, GoalInsistence
+from pyGameAIFoundation.dummy_actions import dummyAction, dummyAction1ofSequence, dummyAction2ofSequence
 
 class Test_GameAction(unittest.TestCase):
     def test_init_read_blackboard_fail(self):

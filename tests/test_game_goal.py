@@ -2,7 +2,7 @@
 import unittest
 
 # local imports
-from game_goal import GameGoal, GoalInsistence
+from pyGameAIFoundation.game_goal import GameGoal
 
 
 class Test_GameGoal(unittest.TestCase):

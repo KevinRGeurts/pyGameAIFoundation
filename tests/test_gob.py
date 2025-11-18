@@ -2,9 +2,9 @@
 import unittest
 
 # local imports
-from gob import Gob
-from game_goal import GameGoal
-from game_action import GameAction
+from pyGameAIFoundation.gob import Gob
+from pyGameAIFoundation.game_goal import GameGoal
+from pyGameAIFoundation.game_action import GameAction
 
 class Test_gob(unittest.TestCase):
     def test_add_remove_goal(self):

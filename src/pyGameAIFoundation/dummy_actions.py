@@ -7,8 +7,8 @@ and GameActionSequence classes.
 # standard imports
 
 # local imports
-from game_action import GameAction
-from game_goal import GameGoal, GoalInsistence
+from pyGameAIFoundation.game_action import GameAction
+from pyGameAIFoundation.game_goal import GameGoal, GoalInsistence
 
 class dummyAction(GameAction):
     """

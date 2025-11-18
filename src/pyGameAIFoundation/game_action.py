@@ -1,5 +1,5 @@
-from game_goal import GameGoal, GoalInsistence
-from exceptions import ActionCannotAchieveGoalError
+from pyGameAIFoundation.game_goal import GameGoal, GoalInsistence
+from pyGameAIFoundation.exceptions import ActionCannotAchieveGoalError
 
 
 class GameAction(object):

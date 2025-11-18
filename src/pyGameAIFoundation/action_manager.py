@@ -1,8 +1,8 @@
 # stanard imports
 
 # local imports
-from game_action import GameAction
-from exceptions import ExcessiveRepeatActionScheduleError, ActionCannotAchieveGoalError
+from pyGameAIFoundation.game_action import GameAction
+from pyGameAIFoundation.exceptions import ExcessiveRepeatActionScheduleError, ActionCannotAchieveGoalError
 
 
 class ActionManager(object):

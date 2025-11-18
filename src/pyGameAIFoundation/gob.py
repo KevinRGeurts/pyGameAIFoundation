@@ -2,8 +2,8 @@
 from copy import deepcopy
 
 # local imports
-from game_goal import GameGoal
-from game_action import GameAction
+from pyGameAIFoundation.game_goal import GameGoal
+from pyGameAIFoundation.game_action import GameAction
 
 
 class Gob(object):

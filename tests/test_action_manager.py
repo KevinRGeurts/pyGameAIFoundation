@@ -2,10 +2,10 @@
 import unittest
 
 # local imports
-from action_manager import ActionManager
-from game_action import GameAction
-from dummy_actions import dummyAction, dummyAction2
-from exceptions import ExcessiveRepeatActionScheduleError
+from pyGameAIFoundation.action_manager import ActionManager
+from pyGameAIFoundation.game_action import GameAction
+from pyGameAIFoundation.dummy_actions import dummyAction, dummyAction2
+from pyGameAIFoundation.exceptions import ExcessiveRepeatActionScheduleError
 
 
 class Test_action_manager(unittest.TestCase):
