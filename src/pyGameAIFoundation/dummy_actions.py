@@ -133,7 +133,7 @@ class dummyAction1ofSequence(dummyAction):
     """
     def execute(self):
         """
-        Execute the action. In this case, by writing data to the clipboard, and then setting the
+        Execute the action. In this case, by writing data to the blackboard, and then setting the
             completed flag to True.
         :return: None
         """
@@ -149,7 +149,7 @@ class dummyAction2ofSequence(dummyAction):
     """
     def execute(self):
         """
-        Execute the action. In this case, by reading data from the clipboard, and then setting the
+        Execute the action. In this case, by reading data from the blackboard, and then setting the
             completed flag to True.
         :return: None
         """

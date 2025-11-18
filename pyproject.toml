@@ -1,0 +1,43 @@
+[build-system]
+requires = ["pdm-backend >= 2.4.0"]
+build-backend = "pdm.backend"
+
+[tool.pdm.build]
+includes = ["src/pyGameAIFoundation/*.py"]
+source-includes = ["tests/", "src/pyGameAIFoundation/GameAIFoundation.sln", "src/pyGameAIFoundation/GameAIFoundation.pyproj"]
+
+[tool.pdm.build.wheel-data]
+# Recursively install all files from Help/ to the $prefix/data directory,
+# while preserving the directory structure (thanks to relative-to).
+# We make the destination paths relative to "."
+# to preserve the exact same directory structure in the destination:
+# Help/help_1.txt -> $prefix/Help/help_1.txt
+# data = [{path = "src/tkAppFramework/Help/**/*", relative-to = "."}]
+# data = [{path = "src/pyGameAIFoundation/Help/**/*", relative-to = "src/pyGameAIFoundation/"}]
+
+[project]
+name = "pyGameAIFoundation"
+version = "0.1.0"
+authors = [
+  { name="Kevin R. Geurts", email="kevin.r.geurts@gmail.com" },
+]
+description = "pyGameAIFoundation is a python package that provides classes for implementing AI in games"
+readme = "README.md"
+requires-python = ">=3.12"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Development Status :: 4 - Beta",
+  "Environment :: Win32 (MS Windows)",
+  "Environment :: X11 Applications",
+  "Intended Audience :: Developers",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Games/Entertainment :: Turn Based Strategy"
+]
+license = "MIT"
+license-files = ["LICEN[CS]E*"]
+keywords = ["framework", "turn based", "game", "goal-oriented", "action", "blackboard architecture"]
+
+[project.urls]
+Homepage = "https://github.com/KevinRGeurts/pyGameAIFoundation"
+Issues = "https://github.com/KevinRGeurts/pyGameAIFoundation/issues"
