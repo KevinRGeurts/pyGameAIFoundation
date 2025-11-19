@@ -1,6 +1,6 @@
 """
 Defines the abstract base class GameGoal. Concrete implementations of this class represent goals that
-can be achieved in a game..
+can be achieved in a game.
 
 It generally implements pseudo code from the book "Artificial Intelligence for Games", Second Edtion, by
 Ian Millington and John Funge, Chapter 5, Section 5.7.2-3, 2009.

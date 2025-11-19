@@ -17,7 +17,7 @@ Concrete implementation child classes of GameAction
         (3) (may) Override the method canInterrupt(), which is called to determine if this action can
             interrupt other actions, e.g., in the active collection of an ActionManager object.
         (4) (may) Override the method canDoBoth(), which is called to determine of this action can be executed
-            at the same time as another action, e.g., in the active callection of an ActionManager object.
+            at the same time as another action, e.g., in the active collection of an ActionManager object.
         (5) (should) Override the method getGoalChange(), which is called to determine how this action affects
             the insistence of a specific goal, e.g., in the goal collection maintained by a Gob object.
 

@@ -22,11 +22,13 @@ Exported Functions:
 
 # Standard
 
+
 # Local
 from pyGameAIFoundation.gob import Gob
-from pyGameAIFoundation.game_goal import GameGoal
+from pyGameAIFoundation.game_goal import GameGoal, GoalInsistence
 from pyGameAIFoundation.action_manager import ActionManager
 from pyGameAIFoundation.dummy_actions import dummyAction, dummyAction2
+
 
 class GoalOne(GameGoal):
     def getInsistence(self):
@@ -34,7 +36,8 @@ class GoalOne(GameGoal):
         Return the insistence value of the goal.
         :return: The insistence value of the goal, int
         """
-        return 2
+        return GoalInsistence.LOW
+
 
 class GoalTwo(GameGoal):
     def getInsistence(self):
@@ -42,9 +45,10 @@ class GoalTwo(GameGoal):
         Return the insistence value of the goal.
         :return: The insistence value of the goal, int
         """
-        return 4
+        return GoalInsistence.MEDIUM
 
 # TODO: Create a pair of GameAction subclasses with different implementations of getGoalChange(...)
+
 
 if __name__ == '__main__':
     
