@@ -1,5 +1,11 @@
+"""
+This module provides unit tests for the GameGoal class.
+"""
+
+
 # standard imports
 import unittest
+
 
 # local imports
 from pyGameAIFoundation.game_goal import GameGoal
@@ -19,8 +25,6 @@ class Test_GameGoal(unittest.TestCase):
     def test_getInsistance(self):
         goal=GameGoal("Test Goal")
         self.assertRaises(NotImplementedError, goal.getInsistence)
-
-
 
 
 if __name__ == '__main__':

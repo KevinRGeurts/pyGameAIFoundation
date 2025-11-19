@@ -1,3 +1,29 @@
+"""
+Defines the abstract base class GameGoal. Concrete implementations of this class represent goals that
+can be achieved in a game..
+
+It generally implements pseudo code from the book "Artificial Intelligence for Games", Second Edtion, by
+Ian Millington and John Funge, Chapter 5, Section 5.7.2-3, 2009.
+
+Concrete implementation child classes of GameGoal must:
+    (1) Implement the method getInsistence(), which is called to get the insistence value of the goal.
+
+Exported Classes:
+    GameGoal -- Abstract base class representing a goal in a goal-oriented behavior (GOB) system for decision making by game AI.
+    GoalInsistence -- Enumeration representing the insistence values of goals in a goal-oriented behavior (GOB) system for decision making by game AI.
+                      Creates a scale where each higher level of urgency/importance is double the previous level.
+
+Exported Exceptions:
+    None
+    
+Exceptions raised:
+    None
+ 
+Exported Functions:
+    None
+"""
+
+
 # standard imports
 from enum import IntEnum
 
@@ -43,8 +69,8 @@ class GameGoal(object):
     def getInsistence(self):
         """
         Return the insistence value of the goal. This method should be overridden by subclasses to provide specific goal behavior.
+        The insistence value indicates the urgency or importance of achieving the goal, with higher values representing greater urgency/importance.
+        Raises NotImplementedError if the method is not implemented in a subclass.
         :return: The insistence value of the goal, int
         """
         raise NotImplementedError("Subclasses must implement this method.")
-
-

@@ -1,3 +1,23 @@
+"""
+Defines the Gob, which is an implementation of Goal-Oriented Behavior. Specifically, it implements
+the Simple Selection mechanisim for choosing a game action from a set of goals and actions. It 
+implements pseudo code from the book "Artificial Intelligence for Games", Second Edition, by
+Ian Millington and John Funge, Chapter 5, Section 5.7.2, 2009.
+
+Exported Classes:
+    Gob -- A class that implements simple selection for goal-oriented behavior.
+
+Exported Exceptions:
+    None
+    
+Exceptions raised:
+    ValueError -- Raised when trying to remove a goal or action that does not exist in the Gob's collections.
+ 
+Exported Functions:
+    None
+"""
+
+
 # standard imports
 from copy import deepcopy
 
@@ -8,7 +28,7 @@ from pyGameAIFoundation.game_action import GameAction
 
 class Gob(object):
     """
-    This class implements goal-oriented behavior.
+    This class implements simple selection for goal-oriented behavior.
     """
     def __init__(self):
         """
@@ -37,6 +57,7 @@ class Gob(object):
         try:
             self._goals.remove(goal)
         except ValueError:
+            # TODO: Use logging
             print(f"Goal {goal.name} not found in the list of goals.")
         return None
 
@@ -60,6 +81,7 @@ class Gob(object):
         try:
             self._actions.remove(action)
         except ValueError:
+            # TODO: Use logging
             print(f"Action {action} not found in the list of actions.")
         return None
 

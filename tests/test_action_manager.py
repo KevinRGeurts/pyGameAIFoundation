@@ -1,3 +1,7 @@
+"""
+This module provides unit tests for the ActionManager class.
+"""
+
 # standard imports
 import unittest
 
@@ -25,7 +29,7 @@ class Test_action_manager(unittest.TestCase):
         am = ActionManager()
         action = dummyAction(priority=1)
         # Schedule the same action just the allowed number of times
-        for _ in range(am._max_num_times_previous):
+        for _ in range(am._max_num_times):
             am.scheduleAction(action)
         # Schedule the action one more time, and check if an exception is raised
         self.assertRaises(ExcessiveRepeatActionScheduleError, am.scheduleAction, action)

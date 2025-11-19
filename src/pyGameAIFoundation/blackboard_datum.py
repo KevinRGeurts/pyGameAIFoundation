@@ -1,10 +1,28 @@
+"""
+Defines the BlackboardDatum class, which represents an item of data written to an AI decision making blackboard.
+It implements pseudo code from the book "Artificial Intelligence for Games", Second Edtion, by
+Ian Millington and John Funge, Chapter 5, Section 5.9.4, 2009.
+
+Exported Classes:
+    BlackboardDatum -- A class that represents an item of data written to an AI decision making blackboard.
+
+Exported Exceptions:
+    None
+    
+Exceptions raised:
+    None
+ 
+Exported Functions:
+    None
+"""
+
+
 # standard imports
 
 
 # local imports
 
 
-# TODO: Questionable if we need this class at all. Created it because it was in the Gaming AI book I'm reading.
 class BlackboardDatum(object):
     """
     This class represents an item of data written to an AI decision making blackboard.

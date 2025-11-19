@@ -1,3 +1,8 @@
+"""
+This module provides unit tests for:
+    (1) GameAction, (2) GameActionCombination, and (3) GameActionSequence classes.
+"""
+
 # standard imports
 from importlib.resources import read_binary
 import unittest
@@ -5,7 +10,8 @@ import unittest
 # local imports
 from pyGameAIFoundation.game_action import GameAction, GameActionCombination, GameActionSequence
 from pyGameAIFoundation.game_goal import GameGoal, GoalInsistence
-from pyGameAIFoundation.dummy_actions import dummyAction, dummyAction1ofSequence, dummyAction2ofSequence
+from pyGameAIFoundation.dummy_actions import dummyAction, dummyAction1ofSequence, dummyAction2ofSequence, dummyAction_cant_achieve_goal
+from pyGameAIFoundation.exceptions import ActionCannotAchieveGoalError
 
 class Test_GameAction(unittest.TestCase):
     def test_init_read_blackboard_fail(self):
@@ -77,24 +83,30 @@ class Test_GameAction(unittest.TestCase):
 
 
 class Test_GameActionCombination(unittest.TestCase):
+    def test_init(self):
+        seq = GameActionCombination(expiry_time=2, priority=5)
+        self.assertEqual(len(seq._action_list), 0)
+        self.assertEqual(seq.expiry_time, 2)
+        self.assertEqual(seq.priority, 5)
+
     def test_canInterrupt_no(self):
         act1=dummyAction()
         act2=dummyAction()
-        combo = GameActionCombination([act1, act2])
+        combo = GameActionCombination(combo_acts=[act1, act2])
         self.assertFalse(combo.canInterrupt())
 
     def test_canInterrupt_yes(self):
         act1=dummyAction()
         act2=dummyAction()
         act2._canInterrupt=True
-        combo = GameActionCombination([act1, act2])
+        combo = GameActionCombination(combo_acts=[act1, act2])
         self.assertTrue(combo.canInterrupt())
 
     def test_canDoBoth_no(self):
         act1=dummyAction()
         act1._canDoBoth=True
         act2=dummyAction()
-        combo = GameActionCombination([act1, act2])
+        combo = GameActionCombination(combo_acts=[act1, act2])
         other_act=dummyAction()
         self.assertFalse(combo.canDoBoth(other_act))
 
@@ -103,7 +115,7 @@ class Test_GameActionCombination(unittest.TestCase):
         act1._canDoBoth=True
         act2=dummyAction()
         act2._canDoBoth=True
-        combo = GameActionCombination([act1, act2])
+        combo = GameActionCombination(combo_acts=[act1, act2])
         other_act=dummyAction()
         self.assertTrue(combo.canDoBoth(other_act))
 
@@ -116,7 +128,7 @@ class Test_GameActionCombination(unittest.TestCase):
         act1=dummyAction()
         act1._completed=True
         act2=dummyAction()
-        combo = GameActionCombination([act1, act2])
+        combo = GameActionCombination(combo_acts=[act1, act2])
         self.assertFalse(combo.isComplete())
 
     def test_isComplete_yes(self):
@@ -124,13 +136,13 @@ class Test_GameActionCombination(unittest.TestCase):
         act1._completed=True
         act2=dummyAction()
         act2._completed=True
-        combo = GameActionCombination([act1, act2])
+        combo = GameActionCombination(combo_acts=[act1, act2])
         self.assertTrue(combo.isComplete())
 
     def test_execute(self):
         act1=dummyAction()
         act2=dummyAction()
-        combo = GameActionCombination([act1, act2])
+        combo = GameActionCombination(combo_acts=[act1, act2])
         # Make sure that prior to execution, the action combination is not complete
         self.assertFalse(combo.isComplete())
         combo.execute()
@@ -140,21 +152,32 @@ class Test_GameActionCombination(unittest.TestCase):
     def test_getGoalChange_fail(self):
         act1=dummyAction()
         act2=dummyAction()
-        combo = GameActionCombination([act1, act2])
+        combo = GameActionCombination(combo_acts=[act1, act2])
         goal=float(1.0)  # Invalid type
         self.assertRaises(AssertionError, combo.getGoalChange, goal)
 
     def test_getGoalChange(self):
         act1=dummyAction()
         act2=dummyAction()
-        combo = GameActionCombination([act1, act2])
+        combo = GameActionCombination(combo_acts=[act1, act2])
         goal = GameGoal("Test Goal")
         exp_val= (act1.getGoalChange(goal) + act2.getGoalChange(goal))
         act_val=combo.getGoalChange(goal)
         self.assertEqual(act_val, exp_val)
 
+    def test_cant_achieve_goal(self):
+        act1 = dummyAction_cant_achieve_goal()
+        combo = GameActionCombination(combo_acts=[act1])
+        self.assertRaises(ActionCannotAchieveGoalError, combo.execute)
+
 
 class Test_GameActionSequence(unittest.TestCase):
+    def test_init(self):
+        seq = GameActionSequence(expiry_time=2, priority=5)
+        self.assertEqual(len(seq._action_list), 0)
+        self.assertEqual(seq.expiry_time, 2)
+        self.assertEqual(seq.priority, 5)
+    
     def test_canInterrupt_no(self):
         act1=dummyAction()
         act1._canInterrupt=True
@@ -275,6 +298,12 @@ class Test_GameActionSequence(unittest.TestCase):
         exp_val='dummy_data1+dummy_data2'
         act_val = seq.readFromBlackBoard('dummy_action_2ofsequence')
         self.assertEqual(act_val, exp_val)
+
+    def test_cant_achieve_goal(self):
+        seq = GameActionSequence()
+        act1 = dummyAction_cant_achieve_goal()
+        seq.addAction(act1)
+        self.assertRaises(ActionCannotAchieveGoalError, seq.execute)
  
 
 if __name__ == '__main__':

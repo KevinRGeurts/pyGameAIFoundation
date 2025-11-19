@@ -1,3 +1,22 @@
+"""
+Defines the ActionManager, which manages the scheduling and execution of actions in a game.
+It implements pseudo code from the book "Artificial Intelligence for Games", Second Edtion, by
+Ian Millington and John Funge, Chapter 5, Section 5.11.3, 2009.
+
+Exported Classes:
+    ActionManager -- A class that manages the scheduling and execution of game actions.
+
+Exported Exceptions:
+    None
+    
+Exceptions raised:
+    ExcessiveRepeatActionScheduleError -- Raised when the same type of action is scheduled too many times in a row.
+ 
+Exported Functions:
+    None
+"""
+
+
 # stanard imports
 
 # local imports
@@ -7,9 +26,9 @@ from pyGameAIFoundation.exceptions import ExcessiveRepeatActionScheduleError, Ac
 
 class ActionManager(object):
     """
-    This class manages a list of actions that can be performed in the game.
+    This class manages a collection of actions that can be performed in the game. It schedules and
+    exectues the actions.
     """
-    # TODO: Refactor the members ending in "_previous", as ussage has changed. See sheduleAction method.
     def __init__(self):
         """
         Initialize the ActionManager with an empty list of actions.
@@ -20,19 +39,16 @@ class ActionManager(object):
         self._active = []
         # The current time, a simple counter
         self._currentTime = 0
-        # Store some information that will let us decide the the AI is stuck in a loop where it is
-        # continuously be asked to execute the same action.
-        # The type of GameAction that was scheduled before the current one.
-        self._previous_scheduled_type = None
-        # Number of sequential times the previous was scheduled.
-        self._num_times_previous = 0
-        # If we exceed this number, we will raise an exception.
-        self._max_num_times_previous = 1
+        # The maxium number of times the same type of action can be pending or active at the same time.
+        # If we exceed this number, we will raise an exception. Intended to prevent Game AI from
+        # getting stuck in a loop of scheduling the same action over and over again.
+        # See sheduleAction method.
+        self._max_num_times = 1
 
     @property
     def currentTime(self):
         """
-        Return the current time.
+        Return the current time. Time starts at 0, and is incremented by 1 each time the execute() method is called.
         :return: The current time, as int.
         """
         return self._currentTime
@@ -46,7 +62,7 @@ class ActionManager(object):
 
     def scheduleAction(self, action=None):
         """
-        Add an action to be executed to the list.
+        Add an action to be executed to the collection.
         :param action: The action to be scheduled, as GameAction object.
         :raises AssertionError: If the action is not an instance of GameAction.
         :raises ExcessiveRepeatActionScheduleError: If the same type of action is scheduled too many times in a row.
@@ -58,7 +74,7 @@ class ActionManager(object):
         # Add to the count the number of times an action of the same type appears in the active list.
         count += len([act for act in self._active if type(act)==type(action)])
         # If count is less than the maximum, then we add the action to the list of pending actions.
-        if count < self._max_num_times_previous:
+        if count < self._max_num_times:
             self._action_list.append(action)
             # Sort the list of pending actions in descending order of priority.
             self._action_list.sort(key=lambda x: x.priority, reverse=True)
@@ -69,8 +85,8 @@ class ActionManager(object):
 
     def getHighestPriorityActive(self):
         """
-        Return the priority level of the highest priority action in the active list.
-        :return: The priority level of the highest priority action in the active list, as int.
+        Return the priority level of the highest priority action in the active collection.
+        :return: The priority level of the highest priority action in the active collection, as int.
         Note: Returns 0 if there are no active actions.
         """
         if len(self._active)==0:
@@ -84,6 +100,10 @@ class ActionManager(object):
     def execute(self):
         """
         Process the ActionManager.
+        Generally implements the pseudo code from "Artificial Intelligence for Games", Second Edition,
+                by Ian Millington and John Funge, Chapter 5, Section 5.11.3, 2009. However, catches
+                ActionCannotAchieveGoalError exceptions raised by actions when they are exectued,
+                and removes those actions.
         :return: None
         """
 

@@ -1,19 +1,64 @@
+"""
+Defines the abstract base class, GameAction. Concrete implementations of this class represent actions that
+can be performed in a game. Also defines GameAction child classes, GameActionCombination, representing
+combinations of actions (exectued together), and GameActionSequence, representing sequences of actions
+(exectued in order).
+
+It generally implements pseudo code from the book "Artificial Intelligence for Games", Second Edtion, by
+Ian Millington and John Funge, Chapter 5, Section 5.11.4, 2009. The possibility of actions being able to
+read and write data to a blackboard is additionally included, following the blackboard architecture pattern
+described in Section 5.9 of the same book.
+
+Concrete implementation child classes of GameAction
+    must: 
+        (1) Implement the method execute(), which is called to enact the specific behavior of the action.
+        (2) Override the method isComplete(), which is called to determine if the action is completed.
+    may/should:
+        (3) (may) Override the method canInterrupt(), which is called to determine if this action can
+            interrupt other actions, e.g., in the active collection of an ActionManager object.
+        (4) (may) Override the method canDoBoth(), which is called to determine of this action can be executed
+            at the same time as another action, e.g., in the active callection of an ActionManager object.
+        (5) (should) Override the method getGoalChange(), which is called to determine how this action affects
+            the insistence of a specific goal, e.g., in the goal collection maintained by a Gob object.
+
+Exported Classes:
+    GameAction -- An abstract base class representing a game action.
+    GameActionCombination -- A class representing a combination of game actions that can be performed together.
+    GameActionSequence -- A class representing a sequence of game actions that must be performed in order.
+
+Exported Exceptions:
+    None
+    
+Exceptions raised:
+    ActionCannotAchieveGoalError -- Raised by GameActionCombination.execute() and
+                                    GameActionSequence.execute() when an action's execute() is called
+                                    and cannot achieve its intended goal.
+ 
+Exported Functions:
+    None
+"""
+
+# Standard imports
+
+
+# Local imports
 from pyGameAIFoundation.game_goal import GameGoal, GoalInsistence
 from pyGameAIFoundation.exceptions import ActionCannotAchieveGoalError
 
 
 class GameAction(object):
     """
-    This class represents a game action that can be performed by a player.
+    This class represents a game action that can be performed in a game.
     """
 
     def __init__(self, expiry_time=0, priority=0, read_blackboard=None, write_blackboard=None):
         """
         :parameter expiry_time: The time in an arbitrary count-up from zero until the action expires, as int
+                                Each execution cycle of the ActionManager increments the time count by 1.
         :parameter priority: The priority of the action. Higher numbers indicate higher priority. As int
-        :parameter read_blackboard: A function to read from the blackboard, as callable
+        :parameter read_blackboard: A function to read from the blackboard of a blackboard architecture, as callable
             Signature: read_blackboard(key: str) -> any
-        :parameter write_blackboard: A function to write to the blackboard, as callable
+        :parameter write_blackboard: A function to write to the blackboard of a blackboard architecture, as callable
             Signature: write_blackboard(key: str, value: any) -> None
         """
         self._expiry_time=expiry_time
@@ -77,10 +122,12 @@ class GameAction(object):
 
     def execute(self):
         """
-        Execute the action. This method should be overridden by subclasses to provide specific action behavior.
+        Execute the action. This method must be implemented by concrete subclasses to provide specific action behavior.
+        Raises NotImplementedError if called and not implemented by a subclass.
         :return: None
         """
-        raise NotImplementedError("Subclasses must implement this method.")
+        raise NotImplementedError("Subclasses of GameAction must implement this method.")
+        return None
 
     def getGoalChange(self, goal=None):
         """
@@ -98,11 +145,14 @@ class GameActionCombination(GameAction):
     """
     This class represents a combination of game actions that can be performed together.
     """
-    def __init__(self, combo_acts=[]):
+    def __init__(self, expiry_time=0, priority=0, combo_acts=[]):
         """
+        :parameter expiry_time: The time in an arbitrary count-up from zero until the action expires, as int
+                                Each execution cycle of the ActionManager increments the time count by 1.
+        :parameter priority: The priority of the action. Higher numbers indicate higher priority. As int
         :parameter combo_acts: A list of GameAction objects that make up the combination.
         """
-        super().__init__()
+        super().__init__(expiry_time, priority)
         self._action_list = [] # List of GameActions in the combination
         for act in combo_acts:
             assert(isinstance(act, GameAction))
@@ -146,10 +196,16 @@ class GameActionCombination(GameAction):
     def execute(self):
         """
         Execute all subactions in the combination.
+        Raises ActionCannotAchieveGoalError if any subaction's execute() cannot achieve its intended goal.
         :return: None
         """
         for act in self._action_list:
-            act.execute()
+            try:
+                act.execute()
+            except ActionCannotAchieveGoalError as e:
+                # Re-raise the exception with the current action and parent action set to this combination
+                raise ActionCannotAchieveGoalError(action=e._action, parent_action=self)
+        return None
 
     def getGoalChange(self, goal=None):
         """
@@ -172,6 +228,7 @@ class GameActionSequence(GameAction):
     def __init__(self, expiry_time=0, priority=0, seq_acts=[]):
         """
         :parameter expiry_time: The time in an arbitrary count-up from zero until the action expires, as int
+                                Each execution cycle of the ActionManager increments the time count by 1.
         :parameter priority: The priority of the action. Higher numbers indicate higher priority. As int
         :parameter seq_acts: A list of GameAction objects that make up the ordered sequence.
         """
@@ -197,6 +254,7 @@ class GameActionSequence(GameAction):
         # If we are adding the first action to the sequence, set the active index to 0
         if self._activeIndex < 0:
             self._activeIndex = 0
+        return None
         
     def canInterrupt(self):
         """
@@ -247,6 +305,8 @@ class GameActionSequence(GameAction):
         if self._action_list[self._activeIndex].isComplete():
             self._activeIndex += 1
 
+        return None
+
     def getGoalChange(self, goal=None):
         """
         Return the goal insistence change associated with this action sequence.
@@ -262,7 +322,7 @@ class GameActionSequence(GameAction):
 
     def writeToBlackBoard(self, key, value):
         """
-        Write a value to the blackboard for this sequence.
+        Write a value to the blackboard architecture blackboard for this sequence.
         :param key: The key to write the value under, as str.
         :param value: The value to write, as any type.
         :return: None
@@ -271,7 +331,7 @@ class GameActionSequence(GameAction):
 
     def readFromBlackBoard(self, key):
         """
-        Read a value from the blackboard for this sequence.
+        Read a value from the blackboard architecture blackboard for this sequence.
         :param key: The key to read the value from, as str.
         :return: The value associated with the key, or None if the key does not exist.
         """
