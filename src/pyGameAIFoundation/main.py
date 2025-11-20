@@ -106,10 +106,14 @@ class ActionOne(GameAction):
 
     def execute(self):
         """
-        Execute the action. In this case, simply by setting the completed flag to True.
+        Execute the action. In this case, by writing to the blackboard (if we have one) and
+        setting the completed flag to True.
         :return: None
         """
         print("Executing ActionOne")
+        if self._write_blackboard:
+            self._write_blackboard('ActionOne Output', 15)
+            print("Wrote to blackboard: ActionOne Output = 15")
         self._completed = True
         return None
 
@@ -166,10 +170,14 @@ class ActionTwo(GameAction):
 
     def execute(self):
         """
-        Execute the action. In this case, simply by setting the completed flag to True.
+        Execute the action. In this case, by reading from the blackboard (if we have one) and
+        setting the completed flag to True.
         :return: None
         """
         print("Executing ActionTwo")
+        if self._read_blackboard:
+            value = self._read_blackboard('ActionOne Output')
+            print(f"Read from blackboard: ActionOne Output = {value}")
         self._completed = True
         return None
 
@@ -230,9 +238,31 @@ if __name__ == '__main__':
     # Output the action manager state.
     print(f'Action Manager State after second execution:\n{mgr}')
 
-    # Create a GameActionSequence and demonstrate its use in the Gob and ActionManager.
-    # TODO: Add illustration of blackboard use in the sequence.
-    seq = GameActionSequence(expiry_time=10, seq_acts=[act1, act2])
+    # Create a GameActionCombination and demonstrate its use in the Gob and ActionManager.
+    combo = GameActionCombination(expiry_time=10, combo_acts=[act1, act2])
+    gob.add_action(combo)
+    (bestAct, topGoal) = gob.chooseAction()
+    bestAct.expiry_time = mgr.currentTime + bestAct.expiry_time  # Set the expiry time for the action.
+    print(f'\nChose action with priority {bestAct.priority} to fulfill goal "{topGoal.name}" with insistence {topGoal.getInsistence()}')
+    mgr.scheduleAction(bestAct)
+    print(f'Action Manager State before execution:\n{mgr}')
+    # Activate the scheduled combination action, and execute both actions in the combo.
+    mgr.execute()
+    print(f'Action Manager State after first execution:\n{mgr}')
+    # Remove the completed combination action from the active list.
+    mgr.execute()
+    print(f'Action Manager State after second execution:\n{mgr}')
+    # Remove the combination action from the Gob's action list, so it doesn't interfere with the rest of the demo,
+    # since it's insistence change is the same as the sequence action created next.
+    gob.remove_action(combo)
+
+    # Create a GameActionSequence, demonstrate its use in the Gob and ActionManager, and use of the
+    # blackboard to pass information between actions in a sequence.
+    seq = GameActionSequence(expiry_time=10)
+    act1 = ActionOne(expiry_time=10, read_blackboard=seq.readFromBlackBoard, write_blackboard=seq.writeToBlackBoard)
+    act2 = ActionTwo(expiry_time=10, read_blackboard=seq.readFromBlackBoard, write_blackboard=seq.writeToBlackBoard)
+    seq.addAction(act1)
+    seq.addAction(act2)
     gob.add_action(seq)
     (bestAct, topGoal) = gob.chooseAction()
     bestAct.expiry_time = mgr.currentTime + bestAct.expiry_time  # Set the expiry time for the action.
@@ -248,21 +278,3 @@ if __name__ == '__main__':
     # Remove the completed sequence action from the active list.
     mgr.execute()
     print(f'Action Manager State after third execution:\n{mgr}')
-    # Remove the sequence action from the Gob's action list, so it doesn't interfere with the rest of the demo,
-    # since it's insistence change is the same as the combination action created next.
-    gob.remove_action(seq)
-
-    # Create a GameActionCombination and demonstrate its use in the Gob and ActionManager.
-    combo = GameActionCombination(expiry_time=10, combo_acts=[act1, act2])
-    gob.add_action(combo)
-    (bestAct, topGoal) = gob.chooseAction()
-    bestAct.expiry_time = mgr.currentTime + bestAct.expiry_time  # Set the expiry time for the action.
-    print(f'\nChose action with priority {bestAct.priority} to fulfill goal "{topGoal.name}" with insistence {topGoal.getInsistence()}')
-    mgr.scheduleAction(bestAct)
-    print(f'Action Manager State before execution:\n{mgr}')
-    # Activate the scheduled combination action, and execute both actions in the combo.
-    mgr.execute()
-    print(f'Action Manager State after first execution:\n{mgr}')
-    # Remove the completed combination action from the active list.
-    mgr.execute()
-    print(f'Action Manager State after second execution:\n{mgr}')

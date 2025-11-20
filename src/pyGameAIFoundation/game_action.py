@@ -331,6 +331,7 @@ class GameActionSequence(GameAction):
         :return: None
         """
         self._blackboard[key] = value
+        return None
 
     def readFromBlackBoard(self, key):
         """
