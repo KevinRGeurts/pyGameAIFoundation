@@ -19,7 +19,9 @@ Concrete implementation child classes of GameAction
         (4) (may) Override the method canDoBoth(), which is called to determine of this action can be executed
             at the same time as another action, e.g., in the active collection of an ActionManager object.
         (5) (should) Override the method getGoalChange(), which is called to determine how this action affects
-            the insistence of a specific goal, e.g., in the goal collection maintained by a Gob object.
+            the insistence of a specific goal, e.g., in the goal collection maintained by a Gob object. The method
+            should return a negative integer, indicating a reduction in the insistence of the goal when the action
+            is executed.
 
 Exported Classes:
     GameAction -- An abstract base class representing a game action.
@@ -135,6 +137,7 @@ class GameAction(object):
             provide specific goal insistence change behavior.
         :param goal: The goal to check against, as GameGoal object.
         :return: The goal insistence change associated with this action, as int.
+        Note: By convention, a negative integer indicates a reduction in the insistence of the goal when the action is executed.
         """
         assert(isinstance(goal, GameGoal))
         # By default, here in the base class, we assume that the action does not change any goal.

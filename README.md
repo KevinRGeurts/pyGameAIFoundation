@@ -41,13 +41,15 @@ architecture pattern described in Section 5.9 of the same book.
 Concrete implementation child classes of GameAction must:
 - Implement the method ```execute()```, which is called to enact the specific behavior of the action.
 - Override the method ```isComplete()```, which is called to determine if the action is completed.
+
 Concrete implementation child classes of GameAction also:
 - May override the method ```canInterrupt()```, which is called to determine if this action can interrupt
   other actions, e.g., in the active collection of an ActionManager object.
 - May override the method ```canDoBoth(...)```, which is called to determine of this action can be executed
   at the same time as another action, e.g., in the active collection of an ActionManager object.
 - Should override the method ```getGoalChange(...)```, which is called to determine how this action affects
-  the insistence of a specific goal, e.g., in the goal collection maintained by a Gob object.
+  the insistence of a specific goal, e.g., in the goal collection maintained by a Gob object. The method
+  should return a negative integer, indicating a reduction in the insistence of the goal when the action is executed.
 
 ### GameActionCombination class (child of GameAction)
 
@@ -66,7 +68,7 @@ in order in the sense of game logic.
 from pyGameAIFoundation.gob import Gob
 from pyGameAIFoundation.game_goal import GameGoal, GoalInsistence
 from pyGameAIFoundation.action_manager import ActionManager
-from pyGameAIFoundation.dummy_actions import dummyAction, dummyAction2
+from pyGameAIFoundation.game_action import GameAction, GameActionCombination, GameActionSequence
 
 
 # Create a couple of concrete GameGoal subclasses with different insistence values.
@@ -88,25 +90,146 @@ class GoalTwo(GameGoal):
         """
         return GoalInsistence.MEDIUM
 
+
+# Create a pair of GameAction subclasses with different implementations of getGoalChange(...)
+
+class ActionOne(GameAction):
+    def __init__(self, expiry_time=0, priority=0, read_blackboard=None, write_blackboard=None):
+        """
+        :parameter expiry_time: The time in an arbitrary count-up from zero until the action expires, as int
+        :parameter priority: The priority of the action. Higher numbers indicate higher priority. As int
+        :parameter read_blackboard: A function to read from the blackboard, as callable
+            Signature: read_blackboard(key: str) -> any
+        :parameter write_blackboard: A function to write to the blackboard, as callable
+            Signature: write_blackboard(key: str, value: any) -> None
+        """
+        super().__init__(expiry_time, priority, read_blackboard, write_blackboard)
+        self._canInterrupt = False
+        self._canDoBoth = False
+        self._completed=False
+
+    def canInterrupt(self):
+        """
+        Return whether this action can interrupt any other action.
+        :return: True if the action can interrupt any other action, False otherwise, as boolean.
+        """
+        return self._canInterrupt
+
+    def canDoBoth(self, other_action):
+        """
+        Return whether this action can be done at the same time as another action.
+        :param other_action: The other action to check against, as GameAction object.
+        :return: True if both actions can be done at the same time, False otherwise, as boolean.
+        """
+        assert(isinstance(other_action, GameAction))
+        return self._canDoBoth
+
+    def isComplete(self):
+        """
+        Return whether this action is complete.
+        :return: True if the action is complete, False otherwise, as boolean.
+        """
+        return self._completed
+
+    def execute(self):
+        """
+        Execute the action. In this case, simply by setting the completed flag to True.
+        :return: None
+        """
+        print("Executing ActionOne")
+        self._completed = True
+        return None
+
+    def getGoalChange(self, goal=None):
+        """
+        Return the goal insistence change associated with this action.
+        :param goal: The goal to check against, as GameGoal object.
+        :return: The goal insistence change associated with this action, as int.
+        """
+        assert(isinstance(goal, GameGoal))
+        if isinstance(goal, GoalOne):
+            return -GoalInsistence.MEDIUM
+        else:
+            return -GoalInsistence.LOW
+
+
+class ActionTwo(GameAction):
+    def __init__(self, expiry_time=0, priority=0, read_blackboard=None, write_blackboard=None):
+        """
+        :parameter expiry_time: The time in an arbitrary count-up from zero until the action expires, as int
+        :parameter priority: The priority of the action. Higher numbers indicate higher priority. As int
+        :parameter read_blackboard: A function to read from the blackboard, as callable
+            Signature: read_blackboard(key: str) -> any
+        :parameter write_blackboard: A function to write to the blackboard, as callable
+            Signature: write_blackboard(key: str, value: any) -> None
+        """
+        super().__init__(expiry_time, priority, read_blackboard, write_blackboard)
+        self._canInterrupt = False
+        self._canDoBoth = False
+        self._completed=False
+
+    def canInterrupt(self):
+        """
+        Return whether this action can interrupt any other action.
+        :return: True if the action can interrupt any other action, False otherwise, as boolean.
+        """
+        return self._canInterrupt
+
+    def canDoBoth(self, other_action):
+        """
+        Return whether this action can be done at the same time as another action.
+        :param other_action: The other action to check against, as GameAction object.
+        :return: True if both actions can be done at the same time, False otherwise, as boolean.
+        """
+        assert(isinstance(other_action, GameAction))
+        return self._canDoBoth
+
+    def isComplete(self):
+        """
+        Return whether this action is complete.
+        :return: True if the action is complete, False otherwise, as boolean.
+        """
+        return self._completed
+
+    def execute(self):
+        """
+        Execute the action. In this case, simply by setting the completed flag to True.
+        :return: None
+        """
+        print("Executing ActionTwo")
+        self._completed = True
+        return None
+
+    def getGoalChange(self, goal=None):
+        """
+        Return the goal insistence change associated with this action.
+        :param goal: The goal to check against, as GameGoal object.
+        :return: The goal insistence change associated with this action, as int.
+        """
+        assert(isinstance(goal, GameGoal))
+        if isinstance(goal, GoalTwo):
+            return -GoalInsistence.MEDIUM
+        else:
+            return -GoalInsistence.LOW
+
         
 # Create the Gob (goal-oriented behavior) object. 
 gob = Gob()
-
 # Add goals to the Gob.
-gob.add_goal(GoalOne('Lower insistence value goal'))
-gob.add_goal(GoalTwo('Higher insistence value goal'))
-
+gob.add_goal(GoalOne('goal_1'))
+gob.add_goal(GoalTwo('goal_2'))
 # Create actions and add them to the Gob.
-gob.add_action(dummyAction(priority=4))
-gob.add_action(dummyAction2(priority=2))
+act1 = ActionOne(expiry_time=10)
+act2 = ActionTwo(expiry_time=10)
+gob.add_action(act1)
+gob.add_action(act2)
     
 # Create the ActionManager.
 mgr = ActionManager()
 
-# Choose the top goal to achieve and the best action to execute to achieve it.
+# Choose the best action to execute.
 (bestAct, topGoal) = gob.chooseAction()
-  # Set the expiry time for the action.
-bestAct.expiry_time = mgr.currentTime + bestAct.expiry_time
+bestAct.expiry_time = mgr.currentTime + bestAct.expiry_time  # Set the expiry time for the action.
 print(f'Chose action with priority {bestAct.priority} to fulfill goal "{topGoal.name}" with insistence {topGoal.getInsistence()}')
 
 # Schedule the best action in the ActionManager.
@@ -115,11 +238,50 @@ mgr.scheduleAction(bestAct)
 # Output the action manager state.
 print(f'Action Manager State before execution:\n{mgr}')
 
-# Execute the action manager.
+# Execute the action manager, which will activate the scheduled action and execute it
 mgr.execute()
-
 # Output the action manager state.
-print(f'Action Manager State after execution:\n{mgr}')
+print(f'Action Manager State after first execution:\n{mgr}')
+# Execute the action manager again, which will remove the completed action from the active list.
+mgr.execute()
+# Output the action manager state.
+print(f'Action Manager State after second execution:\n{mgr}')
+
+# Create a GameActionSequence and demonstrate its use in the Gob and ActionManager.
+seq = GameActionSequence(expiry_time=10, seq_acts=[act1, act2])
+gob.add_action(seq)
+(bestAct, topGoal) = gob.chooseAction()
+bestAct.expiry_time = mgr.currentTime + bestAct.expiry_time  # Set the expiry time for the action.
+print(f'\nChose action with priority {bestAct.priority} to fulfill goal "{topGoal.name}" with insistence {topGoal.getInsistence()}')
+mgr.scheduleAction(bestAct)
+print(f'Action Manager State before execution:\n{mgr}')
+# Activate the scheduled sequence action, and execute the first action in the sequence.
+mgr.execute()
+print(f'Action Manager State after first execution:\n{mgr}')
+# Execute the second action in the sequence.
+mgr.execute()
+print(f'Action Manager State after second execution:\n{mgr}')
+# Remove the completed sequence action from the active list.
+mgr.execute()
+print(f'Action Manager State after third execution:\n{mgr}')
+# Remove the sequence action from the Gob's action list, so it doesn't interfere with the rest of the demo,
+# since it's insistence change is the same as the combination action created next.
+gob.remove_action(seq)
+
+# Create a GameActionCombination and demonstrate its use in the Gob and ActionManager.
+combo = GameActionCombination(expiry_time=10, combo_acts=[act1, act2])
+gob.add_action(combo)
+(bestAct, topGoal) = gob.chooseAction()
+bestAct.expiry_time = mgr.currentTime + bestAct.expiry_time  # Set the expiry time for the action.
+print(f'\nChose action with priority {bestAct.priority} to fulfill goal "{topGoal.name}" with insistence {topGoal.getInsistence()}')
+mgr.scheduleAction(bestAct)
+print(f'Action Manager State before execution:\n{mgr}')
+# Activate the scheduled combination action, and execute both actions in the combo.
+mgr.execute()
+print(f'Action Manager State after first execution:\n{mgr}')
+# Remove the completed combination action from the active list.
+mgr.execute()
+print(f'Action Manager State after second execution:\n{mgr}')
 ```
 
 ## Demonstration

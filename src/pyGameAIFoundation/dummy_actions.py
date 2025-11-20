@@ -39,7 +39,8 @@ class dummyAction(GameAction):
         :parameter read_blackboard: A function to read from the blackboard, as callable
             Signature: read_blackboard(key: str) -> any
         :parameter write_blackboard: A function to write to the blackboard, as callable
-            Signature: write_blackboard(key: str, value: any) -> None        """
+            Signature: write_blackboard(key: str, value: any) -> None
+        """
         super().__init__(expiry_time, priority, read_blackboard, write_blackboard)
         self._canInterrupt = False
         self._canDoBoth = False
@@ -47,7 +48,7 @@ class dummyAction(GameAction):
 
     def canInterrupt(self):
         """
-        Return whether this action can interrupt amy other action.
+        Return whether this action can interrupt any other action.
         :return: True if the action can interrupt any other action, False otherwise, as boolean.
         """
         return self._canInterrupt
@@ -83,7 +84,7 @@ class dummyAction(GameAction):
         :return: The goal insistence change associated with this action, as int.
         """
         assert(isinstance(goal, GameGoal))
-        return GoalInsistence.LOW
+        return -GoalInsistence.LOW
 
 
 class dummyAction2(GameAction):
@@ -141,7 +142,7 @@ class dummyAction2(GameAction):
         :return: The goal insistence change associated with this action, as int.
         """
         assert(isinstance(goal, GameGoal))
-        return GoalInsistence.LOW
+        return -GoalInsistence.LOW
 
 
 class dummyAction_cant_achieve_goal(GameAction):
@@ -200,7 +201,7 @@ class dummyAction_cant_achieve_goal(GameAction):
         :return: The goal insistence change associated with this action, as int.
         """
         assert(isinstance(goal, GameGoal))
-        return GoalInsistence.LOW
+        return -GoalInsistence.LOW
 
 
 class dummyAction1ofSequence(dummyAction):
